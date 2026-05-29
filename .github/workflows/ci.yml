@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    name: Build, Format, Lint, Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 26
+          cache: gradle
+
+      - name: Cache Gradle wrapper and dependencies
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/gradle-wrapper.properties', '**/build.gradle.kts', '**/settings.gradle.kts') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Build project
+        run: ./gradlew clean assemble testClasses --no-daemon
+
+      - name: Format check
+        run: |
+          if ./gradlew tasks --all | grep -q ktlintFormat; then
+            ./gradlew --no-daemon ktlintFormat
+          elif ./gradlew tasks --all | grep -q spotlessApply; then
+            ./gradlew --no-daemon spotlessApply
+          else
+            echo "No formatting task found. Add ktlint or Spotless to build.gradle.kts."
+          fi
+
+      - name: Lint check
+        run: |
+          if ./gradlew tasks --all | grep -q ktlintCheck; then
+            ./gradlew --no-daemon ktlintCheck
+          elif ./gradlew tasks --all | grep -q spotlessCheck; then
+            ./gradlew --no-daemon spotlessCheck
+          else
+            echo "No lint task found. Add ktlint, Spotless, or another lint plugin to build.gradle.kts."
+          fi
+
+      - name: Run unit tests
+        run: ./gradlew test --no-daemon

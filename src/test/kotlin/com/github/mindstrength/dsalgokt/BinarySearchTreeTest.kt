@@ -406,4 +406,128 @@ class BinarySearchTreeTest {
         
         assertEquals(100, tree.size)
     }
+
+    // ==================== remove() Tests ====================
+
+    @Test
+    @DisplayName("remove() removes a leaf node")
+    fun testRemoveLeaf() {
+        tree.add(50)
+        tree.add(30)
+        tree.add(70)
+        tree.add(20) // leaf
+        assertTrue(tree.contains(20))
+        assertTrue(tree.remove(20))
+        assertFalse(tree.contains(20))
+        assertEquals(3, tree.size)
+    }
+
+    @Test
+    @DisplayName("remove() removes a node with one child")
+    fun testRemoveNodeWithOneChild() {
+        tree.add(50)
+        tree.add(30)
+        tree.add(70)
+        tree.add(20)
+        tree.add(25) // 20 has one right child (25)
+
+        assertTrue(tree.contains(20))
+        assertTrue(tree.contains(25))
+        assertTrue(tree.remove(20))
+        assertFalse(tree.contains(20))
+        assertTrue(tree.contains(25))
+        assertEquals(4, tree.size)
+    }
+
+    @Test
+    @DisplayName("remove() removes a node with two children")
+    fun testRemoveNodeWithTwoChildren() {
+        tree.add(50)
+        tree.add(30)
+        tree.add(70)
+        tree.add(20)
+        tree.add(40)
+        tree.add(35)
+        tree.add(45)
+
+        assertTrue(tree.contains(30))
+        assertTrue(tree.remove(30))
+        assertFalse(tree.contains(30))
+        // Other nodes should remain
+        assertTrue(tree.contains(20))
+        assertTrue(tree.contains(40))
+        assertEquals(6, tree.size)
+    }
+
+    @Test
+    @DisplayName("remove() removes the root node")
+    fun testRemoveRoot() {
+        tree.add(50)
+        tree.add(30)
+        tree.add(70)
+
+        assertTrue(tree.contains(50))
+        assertTrue(tree.remove(50))
+        assertFalse(tree.contains(50))
+        assertEquals(2, tree.size)
+        assertTrue(tree.contains(30))
+        assertTrue(tree.contains(70))
+    }
+
+    @Test
+    @DisplayName("remove() returns false for non-existent element")
+    fun testRemoveNonExistent() {
+        tree.add(50)
+        tree.add(30)
+        tree.add(70)
+
+        assertFalse(tree.remove(100))
+        assertEquals(3, tree.size)
+    }
+
+    @Test
+    @DisplayName("remove() on single-node tree removes root")
+    fun testRemoveOnlyRoot() {
+        val single = BinarySearchTree.naturalOrder<Int>()
+        assertTrue(single.add(10))
+        assertEquals(1, single.size)
+
+        assertTrue(single.remove(10))
+        assertEquals(0, single.size)
+        assertFalse(single.contains(10))
+    }
+
+    @Test
+    @DisplayName("remove() replaces parent's right child when it has one child")
+    fun testRemoveParentRightChildOneChild() {
+        // Structure:
+        //    50
+        //   /  
+        // 30   70
+        //  \
+        //   40
+        //     \
+        //     45
+        tree.add(50)
+        tree.add(30)
+        tree.add(70)
+        tree.add(40)
+        tree.add(45)
+
+        // Remove 40 (which is right child of 30 and has one right child 45)
+        assertTrue(tree.contains(40))
+        assertTrue(tree.contains(45))
+        assertTrue(tree.remove(40))
+        assertFalse(tree.contains(40))
+        assertTrue(tree.contains(45))
+        assertEquals(4, tree.size)
+    }
+
+    @Test
+    @DisplayName("remove() on empty tree returns false")
+    fun testRemoveOnEmptyTree() {
+        val empty = BinarySearchTree.naturalOrder<Int>()
+        assertFalse(empty.remove(1))
+        assertEquals(0, empty.size)
+    }
 }

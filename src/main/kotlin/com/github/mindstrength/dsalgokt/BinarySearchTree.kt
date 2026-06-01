@@ -91,9 +91,6 @@ class BinarySearchTree<T> private constructor(
     }
 
     fun remove(element: T): Boolean {
-        TODO("Not yet implemented")
-
-        /*
         var parent: Node<T>? = null
         var cur = _root
 
@@ -163,7 +160,6 @@ class BinarySearchTree<T> private constructor(
 
         --_count
         return true
-         */
     }
 
     fun clear() {
